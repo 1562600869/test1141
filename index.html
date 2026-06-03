@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社区篮球联赛管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s ease;
+        }
+        .tab-btn:hover {
+            color: #667eea;
+        }
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #38a169;
+        }
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #dd6b20;
+        }
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        td {
+            font-size: 14px;
+        }
+        tr:hover {
+            background: #f7fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-甲组 { background: #e3f2fd; color: #1565c0; }
+        .badge-乙组 { background: #fff3e0; color: #e65100; }
+        .badge-女子组 { background: #fce4ec; color: #880e4f; }
+        .badge-待赛 { background: #e8eaf6; color: #3949ab; }
+        .badge-进行中 { background: #fff8e1; color: #f57f17; }
+        .badge-已完赛 { background: #e8f5e9; color: #2e7d32; }
+        .badge-延期 { background: #ffebee; color: #c62828; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 {
+            font-size: 18px;
+            color: #2d3748;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #718096;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .standings-section {
+            margin-bottom: 30px;
+        }
+        .standings-section h3 {
+            font-size: 18px;
+            color: #2d3748;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .standings-section h3 .badge {
+            margin-left: 10px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+        .alert {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .alert-error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        .score-inputs {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .score-inputs .form-group {
+            flex: 1;
+        }
+        .vs {
+            font-size: 18px;
+            font-weight: bold;
+            color: #718096;
+            padding-top: 25px;
+        }
+        .team-info {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .team-info h4 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+        .team-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .stat-card {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 4px;
+        }
+        .select-wrapper {
+            position: relative;
+        }
+        .select-wrapper select {
+            appearance: none;
+            padding-right: 35px;
+        }
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: #718096;
+            pointer-events: none;
+        }
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .filter-group label {
+            font-size: 14px;
+            color: #4a5568;
+        }
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏀 社区篮球联赛管理系统</h1>
+    </div>
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="teams">球队管理</button>
+            <button class="tab-btn" data-tab="matches">赛程管理</button>
+            <button class="tab-btn" data-tab="standings">积分榜</button>
+            <button class="tab-btn" data-tab="records">球队战绩</button>
+        </div>
+
+        <div id="teams" class="tab-content active">
+            <div class="toolbar">
+                <h2>球队列表</h2>
+                <button class="btn btn-primary" onclick="openTeamModal()">+ 添加球队</button>
+            </div>
+            <div id="teams-alert"></div>
+            <table id="teams-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>队名</th>
+                        <th>参赛组别</th>
+                        <th>联系人</th>
+                        <th>手机</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div id="teams-empty" class="empty-state" style="display:none;">暂无球队，点击上方按钮添加</div>
+        </div>
+
+        <div id="matches" class="tab-content">
+            <div class="toolbar">
+                <h2>赛程列表</h2>
+                <div class="filter-group">
+                    <label>组别筛选：</label>
+                    <select id="match-group-filter" onchange="loadMatches()">
+                        <option value="">全部</option>
+                        <option value="甲组">甲组</option>
+                        <option value="乙组">乙组</option>
+                        <option value="女子组">女子组</option>
+                    </select>
+                    <label style="margin-left:15px;">状态筛选：</label>
+                    <select id="match-status-filter" onchange="loadMatches()">
+                        <option value="">全部</option>
+                        <option value="待赛">待赛</option>
+                        <option value="进行中">进行中</option>
+                        <option value="已完赛">已完赛</option>
+                        <option value="延期">延期</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="openMatchModal()">+ 添加赛程</button>
+            </div>
+            <div id="matches-alert"></div>
+            <table id="matches-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>比赛日期</th>
+                        <th>主队</th>
+                        <th>比分</th>
+                        <th>客队</th>
+                        <th>场地</th>
+                        <th>组别</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div id="matches-empty" class="empty-state" style="display:none;">暂无赛程，点击上方按钮添加</div>
+        </div>
+
+        <div id="standings" class="tab-content">
+            <div class="toolbar">
+                <h2>积分榜</h2>
+                <button class="btn btn-primary" onclick="loadStandings()">刷新积分榜</button>
+            </div>
+            <div id="standings-content"></div>
+        </div>
+
+        <div id="records" class="tab-content">
+            <div class="toolbar">
+                <h2>球队历史战绩</h2>
+                <div class="filter-group">
+                    <label>选择球队：</label>
+                    <select id="record-team-select" onchange="loadTeamRecord()">
+                        <option value="">请选择球队</option>
+                    </select>
+                </div>
+            </div>
+            <div id="records-alert"></div>
+            <div id="record-content"></div>
+        </div>
+    </div>
+
+    <div id="team-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="team-modal-title">添加球队</h3>
+                <button class="close-btn" onclick="closeModal('team-modal')">&times;</button>
+            </div>
+            <form id="team-form" onsubmit="saveTeam(event)">
+                <input type="hidden" id="team-id">
+                <div class="form-group">
+                    <label>队名 *</label>
+                    <input type="text" id="team-name" required>
+                </div>
+                <div class="form-group">
+                    <label>参赛组别 *</label>
+                    <div class="select-wrapper">
+                        <select id="team-group" required>
+                            <option value="">请选择</option>
+                            <option value="甲组">甲组</option>
+                            <option value="乙组">乙组</option>
+                            <option value="女子组">女子组</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>联系人 *</label>
+                    <input type="text" id="team-contact" required>
+                </div>
+                <div class="form-group">
+                    <label>手机 *</label>
+                    <input type="text" id="team-phone" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal('team-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="match-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="match-modal-title">添加赛程</h3>
+                <button class="close-btn" onclick="closeModal('match-modal')">&times;</button>
+            </div>
+            <form id="match-form" onsubmit="saveMatch(event)">
+                <input type="hidden" id="match-id">
+                <div class="form-group">
+                    <label>比赛日期 *</label>
+                    <input type="date" id="match-date" required>
+                </div>
+                <div class="form-group">
+                    <label>参赛组别 *</label>
+                    <div class="select-wrapper">
+                        <select id="match-group" required onchange="updateTeamOptions()">
+                            <option value="">请选择</option>
+                            <option value="甲组">甲组</option>
+                            <option value="乙组">乙组</option>
+                            <option value="女子组">女子组</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>主队 *</label>
+                    <div class="select-wrapper">
+                        <select id="match-home-team" required></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>客队 *</label>
+                    <div class="select-wrapper">
+                        <select id="match-away-team" required></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>场地 *</label>
+                    <input type="text" id="match-venue" required>
+                </div>
+                <div class="form-group">
+                    <label>状态 *</label>
+                    <div class="select-wrapper">
+                        <select id="match-status" required onchange="toggleScoreInputs()">
+                            <option value="待赛">待赛</option>
+                            <option value="进行中">进行中</option>
+                            <option value="已完赛">已完赛</option>
+                            <option value="延期">延期</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="score-inputs" style="display:none;">
+                    <div class="score-inputs">
+                        <div class="form-group">
+                            <label>主队得分 *</label>
+                            <input type="number" id="match-home-score" min="0" value="0">
+                        </div>
+                        <div class="vs">VS</div>
+                        <div class="form-group">
+                            <label>客队得分 *</label>
+                            <input type="number" id="match-away-score" min="0" value="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal('match-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="score-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>录入比赛结果</h3>
+                <button class="close-btn" onclick="closeModal('score-modal')">&times;</button>
+            </div>
+            <div id="score-match-info" style="margin-bottom:20px;"></div>
+            <form id="score-form" onsubmit="saveScore(event)">
+                <input type="hidden" id="score-match-id">
+                <div class="score-inputs">
+                    <div class="form-group">
+                        <label id="score-home-label">主队得分 *</label>
+                        <input type="number" id="score-home-score" min="0" value="0" required>
+                    </div>
+                    <div class="vs">VS</div>
+                    <div class="form-group">
+                        <label id="score-away-label">客队得分 *</label>
+                        <input type="number" id="score-away-score" min="0" value="0" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal('score-modal')">取消</button>
+                    <button type="submit" class="btn btn-success">保存结果</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3748/api';
+        let teams = [];
+        let matches = [];
+
+        function showAlert(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => container.innerHTML = '', 3000);
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                if (btn.dataset.tab === 'standings') loadStandings();
+                if (btn.dataset.tab === 'records') loadTeamSelectOptions();
+            });
+        });
+
+        async function apiRequest(url, method, data) {
+            const options = {
+                method: method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (data) options.body = JSON.stringify(data);
+            const response = await fetch(API_BASE + url, options);
+            const result = await response.json();
+            return result;
+        }
+
+        async function loadTeams() {
+            const result = await apiRequest('/teams', 'GET');
+            if (result.success) {
+                teams = result.data;
+                renderTeams();
+            }
+        }
+
+        function renderTeams() {
+            const tbody = document.querySelector('#teams-table tbody');
+            const empty = document.getElementById('teams-empty');
+            if (teams.length === 0) {
+                tbody.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+            tbody.innerHTML = teams.map(team => `
+                <tr>
+                    <td>${team.id}</td>
+                    <td><strong>${team.name}</strong></td>
+                    <td><span class="badge badge-${team.group}">${team.group}</span></td>
+                    <td>${team.contact}</td>
+                    <td>${team.phone}</td>
+                    <td class="actions">
+                        <button class="btn btn-sm btn-warning" onclick="editTeam(${team.id})">编辑</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteTeam(${team.id})">删除</button>
+                        <button class="btn btn-sm btn-primary" onclick="viewTeamRecord(${team.id})">战绩</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openTeamModal(teamId) {
+            document.getElementById('team-form').reset();
+            document.getElementById('team-id').value = '';
+            if (teamId) {
+                document.getElementById('team-modal-title').textContent = '编辑球队';
+                const team = teams.find(t => t.id === teamId);
+                if (team) {
+                    document.getElementById('team-id').value = team.id;
+                    document.getElementById('team-name').value = team.name;
+                    document.getElementById('team-group').value = team.group;
+                    document.getElementById('team-contact').value = team.contact;
+                    document.getElementById('team-phone').value = team.phone;
+                }
+            } else {
+                document.getElementById('team-modal-title').textContent = '添加球队';
+            }
+            openModal('team-modal');
+        }
+
+        function editTeam(id) {
+            openTeamModal(id);
+        }
+
+        async function saveTeam(event) {
+            event.preventDefault();
+            const id = document.getElementById('team-id').value;
+            const team = {
+                name: document.getElementById('team-name').value,
+                group: document.getElementById('team-group').value,
+                contact: document.getElementById('team-contact').value,
+                phone: document.getElementById('team-phone').value
+            };
+            let result;
+            if (id) {
+                team.id = parseInt(id);
+                result = await apiRequest('/teams/' + id, 'PUT', team);
+            } else {
+                result = await apiRequest('/teams', 'POST', team);
+            }
+            if (result.success) {
+                showAlert('teams-alert', id ? '球队更新成功' : '球队添加成功', 'success');
+                closeModal('team-modal');
+                loadTeams();
+                loadTeamSelectOptions();
+            } else {
+                showAlert('teams-alert', result.message, 'error');
+            }
+        }
+
+        async function deleteTeam(id) {
+            if (!confirm('确定要删除这支球队吗？如果球队已有赛程安排将无法删除。')) return;
+            const result = await apiRequest('/teams/' + id, 'DELETE');
+            if (result.success) {
+                showAlert('teams-alert', '删除成功', 'success');
+                loadTeams();
+                loadTeamSelectOptions();
+            } else {
+                showAlert('teams-alert', result.message, 'error');
+            }
+        }
+
+        async function loadMatches() {
+            const result = await apiRequest('/matches', 'GET');
+            if (result.success) {
+                matches = result.data;
+                renderMatches();
+            }
+        }
+
+        function renderMatches() {
+            const groupFilter = document.getElementById('match-group-filter').value;
+            const statusFilter = document.getElementById('match-status-filter').value;
+            let filtered = matches;
+            if (groupFilter) filtered = filtered.filter(m => m.group === groupFilter);
+            if (statusFilter) filtered = filtered.filter(m => m.status === statusFilter);
+
+            const tbody = document.querySelector('#matches-table tbody');
+            const empty = document.getElementById('matches-empty');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+            tbody.innerHTML = filtered.map(match => `
+                <tr>
+                    <td>${match.id}</td>
+                    <td>${match.match_date}</td>
+                    <td><strong>${match.home_team}</strong></td>
+                    <td>${match.status === '已完赛' ? 
+                        `<span style="font-weight:bold;color:#667eea;">${match.home_score} : ${match.away_score}</span>` : 
+                        '<span style="color:#a0aec0;">VS</span>'}</td>
+                    <td><strong>${match.away_team}</strong></td>
+                    <td>${match.venue}</td>
+                    <td><span class="badge badge-${match.group}">${match.group}</span></td>
+                    <td><span class="badge badge-${match.status}">${match.status}</span></td>
+                    <td class="actions">
+                        ${match.status === '已完赛' ? 
+                            `<button class="btn btn-sm btn-success" onclick="openScoreModal(${match.id})">录入结果</button>` : ''}
+                        <button class="btn btn-sm btn-warning" onclick="editMatch(${match.id})">编辑</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteMatch(${match.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadTeamSelectOptions() {
+            await loadTeams();
+            const selects = ['match-home-team', 'match-away-team', 'record-team-select'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    const currentGroup = document.getElementById('match-group').value;
+                    const filteredTeams = currentGroup ? 
+                        teams.filter(t => t.group === currentGroup) : teams;
+                    if (selectId === 'record-team-select') {
+                        select.innerHTML = '<option value="">请选择球队</option>' +
+                            teams.map(t => `<option value="${t.id}">${t.name} (${t.group})</option>`).join('');
+                    } else {
+                        select.innerHTML = '<option value="">请选择</option>' +
+                            filteredTeams.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+                    }
+                }
+            });
+        }
+
+        function updateTeamOptions() {
+            loadTeamSelectOptions();
+        }
+
+        function toggleScoreInputs() {
+            const status = document.getElementById('match-status').value;
+            const scoreDiv = document.getElementById('score-inputs');
+            if (status === '已完赛') {
+                scoreDiv.style.display = 'block';
+            } else {
+                scoreDiv.style.display = 'none';
+            }
+        }
+
+        function openMatchModal(matchId) {
+            document.getElementById('match-form').reset();
+            document.getElementById('match-id').value = '';
+            document.getElementById('score-inputs').style.display = 'none';
+            document.getElementById('match-group').value = '';
+            loadTeamSelectOptions().then(() => {
+                if (matchId) {
+                    document.getElementById('match-modal-title').textContent = '编辑赛程';
+                    const match = matches.find(m => m.id === matchId);
+                    if (match) {
+                        document.getElementById('match-id').value = match.id;
+                        document.getElementById('match-date').value = match.match_date;
+                        document.getElementById('match-group').value = match.group;
+                        document.getElementById('match-venue').value = match.venue;
+                        document.getElementById('match-status').value = match.status;
+                        loadTeamSelectOptions().then(() => {
+                            document.getElementById('match-home-team').value = match.home_team_id;
+                            document.getElementById('match-away-team').value = match.away_team_id;
+                            if (match.status === '已完赛') {
+                                document.getElementById('score-inputs').style.display = 'block';
+                                document.getElementById('match-home-score').value = match.home_score;
+                                document.getElementById('match-away-score').value = match.away_score;
+                            }
+                        });
+                    }
+                } else {
+                    document.getElementById('match-modal-title').textContent = '添加赛程';
+                }
+                openModal('match-modal');
+            });
+        }
+
+        function editMatch(id) {
+            openMatchModal(id);
+        }
+
+        async function saveMatch(event) {
+            event.preventDefault();
+            const id = document.getElementById('match-id').value;
+            const status = document.getElementById('match-status').value;
+            const match = {
+                match_date: document.getElementById('match-date').value,
+                group: document.getElementById('match-group').value,
+                home_team_id: parseInt(document.getElementById('match-home-team').value),
+                away_team_id: parseInt(document.getElementById('match-away-team').value),
+                venue: document.getElementById('match-venue').value,
+                status: status,
+                home_score: status === '已完赛' ? parseInt(document.getElementById('match-home-score').value) : 0,
+                away_score: status === '已完赛' ? parseInt(document.getElementById('match-away-score').value) : 0
+            };
+            if (match.home_team_id === match.away_team_id) {
+                showAlert('matches-alert', '主队和客队不能相同', 'error');
+                return;
+            }
+            let result;
+            if (id) {
+                match.id = parseInt(id);
+                result = await apiRequest('/matches/' + id, 'PUT', match);
+            } else {
+                result = await apiRequest('/matches', 'POST', match);
+            }
+            if (result.success) {
+                showAlert('matches-alert', id ? '赛程更新成功' : '赛程添加成功', 'success');
+                closeModal('match-modal');
+                loadMatches();
+            } else {
+                showAlert('matches-alert', result.message, 'error');
+            }
+        }
+
+        async function deleteMatch(id) {
+            if (!confirm('确定要删除这场比赛吗？')) return;
+            const result = await apiRequest('/matches/' + id, 'DELETE');
+            if (result.success) {
+                showAlert('matches-alert', '删除成功', 'success');
+                loadMatches();
+            } else {
+                showAlert('matches-alert', result.message, 'error');
+            }
+        }
+
+        function openScoreModal(matchId) {
+            const match = matches.find(m => m.id === matchId);
+            if (!match) return;
+            document.getElementById('score-match-id').value = matchId;
+            document.getElementById('score-match-info').innerHTML = `
+                <div class="team-info">
+                    <h4>${match.home_team} VS ${match.away_team}</h4>
+                    <p>比赛日期：${match.match_date} | 场地：${match.venue}</p>
+                </div>
+            `;
+            document.getElementById('score-home-label').textContent = match.home_team + '得分 *';
+            document.getElementById('score-away-label').textContent = match.away_team + '得分 *';
+            document.getElementById('score-home-score').value = match.home_score;
+            document.getElementById('score-away-score').value = match.away_score;
+            openModal('score-modal');
+        }
+
+        async function saveScore(event) {
+            event.preventDefault();
+            const matchId = document.getElementById('score-match-id').value;
+            const homeScore = parseInt(document.getElementById('score-home-score').value);
+            const awayScore = parseInt(document.getElementById('score-away-score').value);
+            const result = await apiRequest('/matches/' + matchId + '/score', 'PUT', {
+                home_score: homeScore,
+                away_score: awayScore
+            });
+            if (result.success) {
+                showAlert('matches-alert', '比赛结果保存成功', 'success');
+                closeModal('score-modal');
+                loadMatches();
+            } else {
+                showAlert('matches-alert', result.message, 'error');
+            }
+        }
+
+        async function loadStandings() {
+            const result = await apiRequest('/standings', 'GET');
+            const container = document.getElementById('standings-content');
+            if (!result.success) {
+                container.innerHTML = `<div class="alert alert-error">${result.message}</div>`;
+                return;
+            }
+            const groups = ['甲组', '乙组', '女子组'];
+            let html = '';
+            groups.forEach(group => {
+                const standings = result.data[group] || [];
+                html += `
+                    <div class="standings-section">
+                        <h3>${group}积分榜 <span class="badge badge-${group}">${group}</span></h3>
+                        ${standings.length === 0 ? 
+                            '<div class="empty-state">暂无数据</div>' : `
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>排名</th>
+                                        <th>球队</th>
+                                        <th>场次</th>
+                                        <th>胜</th>
+                                        <th>平</th>
+                                        <th>负</th>
+                                        <th>得分</th>
+                                        <th>失分</th>
+                                        <th>净胜分</th>
+                                        <th>积分</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${standings.map((s, idx) => `
+                                        <tr>
+                                            <td><strong>${idx + 1}</strong></td>
+                                            <td><strong>${s.team_name}</strong></td>
+                                            <td>${s.played}</td>
+                                            <td>${s.wins}</td>
+                                            <td>${s.draws}</td>
+                                            <td>${s.losses}</td>
+                                            <td>${s.goals_for}</td>
+                                            <td>${s.goals_against}</td>
+                                            <td style="color:${s.goal_diff > 0 ? '#48bb78' : s.goal_diff < 0 ? '#f56565' : '#718096'};">
+                                                ${s.goal_diff > 0 ? '+' : ''}${s.goal_diff}
+                                            </td>
+                                            <td><strong style="color:#667eea;font-size:16px;">${s.points}</strong></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `}
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function viewTeamRecord(teamId) {
+            document.querySelector('.tab-btn[data-tab="records"]').click();
+            document.getElementById('record-team-select').value = teamId;
+            loadTeamRecord();
+        }
+
+        async function loadTeamRecord() {
+            const teamId = document.getElementById('record-team-select').value;
+            const container = document.getElementById('record-content');
+            if (!teamId) {
+                container.innerHTML = '<div class="empty-state">请选择一支球队查看历史战绩</div>';
+                return;
+            }
+            const result = await apiRequest('/teams/' + teamId + '/record', 'GET');
+            if (!result.success) {
+                container.innerHTML = `<div class="alert alert-error">${result.message}</div>`;
+                return;
+            }
+            const { team, record, matches: teamMatches } = result.data;
+            let html = `
+                <div class="team-info">
+                    <h4>${team.name} <span class="badge badge-${team.group}">${team.group}</span></h4>
+                    <p>联系人：${team.contact} | 手机：${team.phone}</p>
+                    <div class="team-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" style="color:#48bb78;">${record.wins}</div>
+                            <div class="stat-label">胜场</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="color:#ed8936;">${record.draws}</div>
+                            <div class="stat-label">平局</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="color:#f56565;">${record.losses}</div>
+                            <div class="stat-label">负场</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="color:#667eea;">${record.wins * 3 + record.draws}</div>
+                            <div class="stat-label">积分</div>
+                        </div>
+                    </div>
+                </div>
+                <h3 style="margin:20px 0 15px;font-size:16px;color:#2d3748;">历史比赛</h3>
+                ${teamMatches.length === 0 ? 
+                    '<div class="empty-state">暂无比赛记录</div>' : `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>对阵</th>
+                                <th>比分</th>
+                                <th>场地</th>
+                                <th>组别</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${teamMatches.map(m => {
+                                const isHome = m.home_team_id === teamId;
+                                const myName = isHome ? m.home_team : m.away_team;
+                                const oppName = isHome ? m.away_team : m.home_team;
+                                const myScore = isHome ? m.home_score : m.away_score;
+                                const oppScore = isHome ? m.away_score : m.home_score;
+                                let resultBadge = '';
+                                if (m.status === '已完赛') {
+                                    if (myScore > oppScore) resultBadge = '<span class="badge badge-已完赛" style="background:#c6f6d5;color:#22543d;">胜</span>';
+                                    else if (myScore < oppScore) resultBadge = '<span class="badge badge-延期" style="background:#fed7d7;color:#742a2a;">负</span>';
+                                    else resultBadge = '<span class="badge badge-进行中" style="background:#feebc8;color:#744210;">平</span>';
+                                }
+                                return `
+                                    <tr>
+                                        <td>${m.match_date}</td>
+                                        <td><strong>${myName}</strong> vs ${oppName} ${resultBadge}</td>
+                                        <td>${m.status === '已完赛' ? 
+                                            `<strong style="color:${myScore > oppScore ? '#48bb78' : myScore < oppScore ? '#f56565' : '#ed8936'}">
+                                                ${myScore} : ${oppScore}
+                                            </strong>` : 
+                                            '<span style="color:#a0aec0;">' + m.status + '</span>'}</td>
+                                        <td>${m.venue}</td>
+                                        <td><span class="badge badge-${m.group}">${m.group}</span></td>
+                                        <td><span class="badge badge-${m.status}">${m.status}</span></td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `}
+            `;
+            container.innerHTML = html;
+        }
+
+        window.onload = () => {
+            loadTeams();
+            loadMatches();
+            loadTeamSelectOptions();
+        };
+    </script>
+</body>
+</html>
